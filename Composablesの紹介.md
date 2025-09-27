@@ -162,6 +162,7 @@ const handleDelete = async () => {
 const { data: items, refresh } = useResourceList<ModelInstanceTypeDTO>('');
 
 const {
+// あんまり知らなくていいお友達たち。名前の通りそれぞれ役割があります。
   activeModal, openModal, closeModal,
   targetForDeletion, targetForEditing, isDeleting,
   handleRowAction, handleDelete, handleSuccess, cancelAction,
