@@ -32,19 +32,19 @@ apt install targetcli-fb
 
 ```bash
 # バックストアの作成
-sudo targetcli "backstores/block create name=$BACKSTORE_NAME dev=$LV_PATH"
+targetcli "backstores/block create name=$BACKSTORE_NAME dev=$LV_PATH"
 
 # iSCSIターゲット(IQN)の作成
-sudo targetcli "iscsi/ create $TARGET_IQN"
+targetcli "iscsi/ create $TARGET_IQN"
 
 # LUNの作成 (ターゲットとバックストアの紐付け)
-sudo targetcli "iscsi/$TARGET_IQN/tpg1/luns create /backstores/block/$BACKSTORE_NAME"
+targetcli "iscsi/$TARGET_IQN/tpg1/luns create /backstores/block/$BACKSTORE_NAME"
 
 # ACLの設定 (クライアントIQNの登録)
-sudo targetcli "iscsi/$TARGET_IQN/tpg1/acls create $CLIENT_IQN"
+targetcli "iscsi/$TARGET_IQN/tpg1/acls create $CLIENT_IQN"
 
 # 設定の保存
-sudo targetcli "saveconfig"
+targetcli "saveconfig"
 ```
 
 ## 3. iSCSIイニシエータ (クライアント側) の設定
