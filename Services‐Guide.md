@@ -270,6 +270,108 @@ export default defineEventHandler(async (event) => {
 });
 ```
 
+#### PUT リソース全体更新
+
+```typescript
+// api/backups/[id]/index.put.ts
+import { backupService } from "../../../services/backupService";
+import { validateUuid, validateBody } from "@utils/validate";
+import { backupPutSchema } from "@/schemas/backupSchemas";
+import type { BackupPutRequest } from "@app/shared/types";
+
+export default defineEventHandler(async (event) => {
+  // 1. パスパラメータのバリデーション
+  const id = event.context.params?.id;
+  const idRes = validateUuid(id);
+  if (!idRes.success) {
+    setResponseStatus(event, idRes.error.status);
+    return idRes.error;
+  }
+  const backupId = idRes.data;
+
+  // 2. リクエストボディのバリデーション
+  const requestBody = await readBody(event);
+  const bodyRes = validateBody<BackupPutRequest>(requestBody, backupPutSchema);
+  if (!bodyRes.success) {
+    setResponseStatus(event, bodyRes.error.status);
+    return bodyRes.error;
+  }
+  const updateData = bodyRes.data;
+
+  // 3. サービス呼び出し
+  const res = backupService.update(backupId, updateData);
+
+  // 4. ステータス設定と結果返却
+  if (!res.success) {
+    setResponseStatus(event, res.status ?? 500);
+    return res.error;
+  }
+  setResponseStatus(event, res.status ?? 200);
+  return res.data;
+});
+```
+
+**PUT の特徴：**
+
+- リソース全体の置き換えを想定
+- 指定されたすべてのフィールドが必須
+- スキーマ（`backupPutSchema`）で必須フィールドを定義
+
+#### PATCH リソース部分更新
+
+```typescript
+// api/backups/[id]/index.patch.ts
+import { backupService } from "../../../services/backupService";
+import { validateUuid, validateBody } from "@utils/validate";
+import { backupPatchSchema } from "@/schemas/backupSchemas";
+import type { BackupPutRequest } from "@app/shared/types";
+
+export default defineEventHandler(async (event) => {
+  // 1. パスパラメータのバリデーション
+  const id = event.context.params?.id;
+  const idRes = validateUuid(id);
+  if (!idRes.success) {
+    setResponseStatus(event, idRes.error.status);
+    return idRes.error;
+  }
+  const backupId = idRes.data;
+
+  // 2. リクエストボディのバリデーション（部分的な更新を許可）
+  const requestBody = await readBody(event);
+  const bodyRes = validateBody<BackupPutRequest>(
+    requestBody,
+    backupPatchSchema
+  );
+  if (!bodyRes.success) {
+    setResponseStatus(event, bodyRes.error.status);
+    return bodyRes.error;
+  }
+  const updateData = bodyRes.data;
+
+  // 3. サービス呼び出し
+  const res = backupService.update(backupId, updateData);
+
+  // 4. ステータス設定と結果返却
+  if (!res.success) {
+    setResponseStatus(event, res.status ?? 500);
+    return res.error;
+  }
+  setResponseStatus(event, res.status ?? 200);
+  return res.data;
+});
+```
+
+**PATCH の特徴：**
+
+- リソースの部分更新を想定
+- 指定されたフィールドのみを更新
+- スキーマ（`backupPatchSchema`）で全フィールドをオプショナルに定義
+
+**PUT と PATCH の使い分け：**
+
+- PUT：`{ name: "new name", description: "new description" }` → 両方を必須で更新
+- PATCH：`{ name: "new name" }` → name だけを更新、description は変更なし
+
 #### DELETE リソース削除
 
 ```typescript
